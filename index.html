@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapScale AI — Studio-Quality Images, Instantly</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --cream: #f5f0e8;
+    --amber: #e8a020;
+    --amber-light: #fdf3dc;
+    --slate: #2a2d35;
+    --mist: #f0ede6;
+    --mid: #7a7670;
+    --white: #ffffff;
+    --radius: 4px;
+    --shadow: 0 2px 24px rgba(10,10,10,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 17px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(10,10,10,0.08);
+    padding: 0 48px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 32px; align-items: center; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--mid); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta {
+    background: var(--ink); color: var(--white);
+    padding: 10px 22px; border-radius: var(--radius);
+    font-size: 0.875rem; font-weight: 600;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--amber); color: var(--ink); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding: 120px 48px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--amber-light); border: 1px solid var(--amber);
+    padding: 6px 14px; border-radius: 100px;
+    font-size: 0.8rem; font-weight: 600; color: #8a5c0a;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '●'; color: var(--amber); font-size: 0.5rem; }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em { font-style: normal; color: var(--amber); }
+  .hero-sub {
+    font-size: 1.1rem; color: var(--mid);
+    max-width: 460px; margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+    font-weight: 300;
+  }
+  .hero-actions {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--ink); color: var(--white);
+    padding: 14px 28px; border-radius: var(--radius);
+    font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; transition: all 0.2s;
+    border: 2px solid var(--ink);
+  }
+  .btn-primary:hover { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .btn-outline {
+    background: transparent; color: var(--ink);
+    padding: 14px 28px; border-radius: var(--radius);
+    font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; transition: all 0.2s;
+    border: 2px solid rgba(10,10,10,0.2);
+  }
+  .btn-outline:hover { border-color: var(--ink); }
+
+  /* ── HERO DEMO PANEL ── */
+  .hero-visual {
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .demo-card {
+    background: var(--white);
+    border: 1px solid rgba(10,10,10,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .demo-header {
+    background: var(--slate);
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .demo-dots span {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+  }
+  .demo-dots span:first-child { background: #ff5f57; }
+  .demo-dots span:nth-child(2) { background: #febc2e; }
+  .demo-dots span:last-child { background: #28c840; }
+  .demo-title { color: rgba(255,255,255,0.5); font-size: 0.75rem; font-family: 'DM Sans', monospace; margin-left: 8px; }
+  .demo-body { padding: 32px; }
+  .upload-zone {
+    border: 2px dashed rgba(10,10,10,0.15);
+    border-radius: 8px;
+    padding: 40px 20px;
+    text-align: center;
+    background: var(--mist);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover { border-color: var(--amber); background: var(--amber-light); }
+  .upload-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+  .upload-zone h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .upload-zone p { font-size: 0.8rem; color: var(--mid); }
+  .upload-zone .badge-tag {
+    display: inline-block; margin-top: 12px;
+    background: var(--ink); color: var(--white);
+    padding: 4px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 600;
+  }
+
+  .settings-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-top: 20px;
+  }
+  .setting-box {
+    background: var(--mist); border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .setting-box label { font-size: 0.72rem; font-weight: 600; color: var(--mid); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 6px; }
+  .setting-box select, .setting-box input[type=range] {
+    width: 100%; font-size: 0.85rem; font-family: 'DM Sans', sans-serif;
+    background: transparent; border: none; outline: none; color: var(--ink); font-weight: 500;
+    cursor: pointer;
+  }
+  .process-btn {
+    width: 100%; margin-top: 20px;
+    background: var(--amber); color: var(--ink);
+    border: none; padding: 14px;
+    border-radius: var(--radius); font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.95rem; cursor: pointer;
+    transition: all 0.2s; letter-spacing: 0.02em;
+  }
+  .process-btn:hover { background: var(--ink); color: var(--white); }
+
+  .stats-row {
+    display: flex; gap: 24px; margin-top: 24px; padding-top: 24px;
+    border-top: 1px solid rgba(10,10,10,0.07);
+  }
+  .stat { text-align: center; flex: 1; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+  .stat-label { font-size: 0.72rem; color: var(--mid); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ── LOGO STRIP ── */
+  .trust-strip {
+    background: var(--ink);
+    padding: 20px 48px;
+    display: flex; align-items: center; justify-content: center; gap: 48px;
+    flex-wrap: wrap;
+  }
+  .trust-strip span { color: rgba(255,255,255,0.35); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .trust-strip .label { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+
+  /* ── PROBLEM / SOLUTION ── */
+  .section { max-width: 1280px; margin: 0 auto; padding: 100px 48px; }
+  .section-label {
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--amber);
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    line-height: 1.1; letter-spacing: -0.025em;
+    color: var(--ink); margin-bottom: 20px;
+  }
+  .section-sub { color: var(--mid); font-size: 1rem; max-width: 520px; font-weight: 300; }
+
+  .problem-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px;
+  }
+  .problem-card {
+    background: var(--white); border: 1px solid rgba(10,10,10,0.07);
+    border-radius: 10px; padding: 32px 28px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .problem-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .problem-icon { font-size: 2rem; margin-bottom: 16px; display: block; }
+  .problem-card h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem; margin-bottom: 10px; }
+  .problem-card p { font-size: 0.88rem; color: var(--mid); line-height: 1.6; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    background: var(--slate); color: var(--white);
+  }
+  .how-section .section-title { color: var(--white); }
+  .how-section .section-sub { color: rgba(255,255,255,0.55); }
+  .how-section .section-label { color: var(--amber); }
+
+  .steps-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 56px;
+    position: relative;
+  }
+  .steps-grid::before {
+    content: ''; position: absolute;
+    top: 32px; left: calc(12.5% + 12px); right: calc(12.5% + 12px);
+    height: 1px; background: rgba(255,255,255,0.12);
+  }
+  .step { padding: 0 24px; text-align: center; }
+  .step-num {
+    width: 64px; height: 64px;
+    background: var(--amber); color: var(--ink);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem;
+    margin: 0 auto 20px; position: relative; z-index: 1;
+  }
+  .step h4 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; }
+  .step p { font-size: 0.82rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+  /* ── PRICING ── */
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px;
+    align-items: start;
+  }
+  .pricing-card {
+    background: var(--white); border: 1px solid rgba(10,10,10,0.1);
+    border-radius: 10px; padding: 36px 32px;
+  }
+  .pricing-card.featured {
+    background: var(--ink); color: var(--white);
+    border-color: var(--ink);
+    transform: scale(1.03);
+  }
+  .plan-tag { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; display: block; color: var(--amber); }
+  .plan-name { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 20px; }
+  .plan-price { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+  .plan-price span { font-size: 1rem; font-weight: 400; opacity: 0.6; }
+  .plan-desc { font-size: 0.82rem; opacity: 0.6; margin-bottom: 28px; }
+  .plan-features { list-style: none; margin-bottom: 28px; }
+  .plan-features li { font-size: 0.875rem; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,0.12); display: flex; align-items: center; gap: 10px; }
+  .plan-features li::before { content: '✓'; color: var(--amber); font-weight: 700; font-size: 0.8rem; }
+  .plan-btn {
+    display: block; text-align: center;
+    padding: 12px; border-radius: var(--radius);
+    font-weight: 700; font-size: 0.875rem;
+    text-decoration: none; transition: all 0.2s;
+    border: 2px solid var(--ink);
+    background: transparent; color: var(--ink);
+    cursor: pointer;
+  }
+  .pricing-card.featured .plan-btn { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .pricing-card:not(.featured) .plan-btn:hover { background: var(--ink); color: var(--white); }
+
+  /* ── TECH BADGE ── */
+  .tech-section { background: var(--amber-light); border-top: 1px solid var(--amber); border-bottom: 1px solid var(--amber); }
+  .tech-inner {
+    max-width: 1280px; margin: 0 auto; padding: 72px 48px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .tech-code {
+    background: var(--slate); border-radius: 10px; padding: 28px;
+    font-family: 'Courier New', monospace; font-size: 0.78rem;
+    line-height: 1.8; color: #a8c4dc; overflow-x: auto;
+  }
+  .tc-comment { color: #5c7a5c; }
+  .tc-key { color: #c8a0e0; }
+  .tc-str { color: #e8c880; }
+  .tc-fn { color: #80c0e0; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink); color: rgba(255,255,255,0.45);
+    padding: 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 24px;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--white); }
+  .footer-logo span { color: var(--amber); }
+  footer p { font-size: 0.8rem; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: rgba(255,255,255,0.45); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--white); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+    .problem-grid, .pricing-grid, .steps-grid { grid-template-columns: 1fr; }
+    .steps-grid::before { display: none; }
+    .tech-inner { grid-template-columns: 1fr; }
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .section { padding: 72px 24px; }
+    footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; }
+    .pricing-card.featured { transform: none; }
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(10,10,10,0.65); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: 12px;
+    padding: 40px; width: 90%; max-width: 520px;
+    transform: translateY(20px); transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; margin-bottom: 8px; }
+  .modal p { color: var(--mid); font-size: 0.88rem; margin-bottom: 24px; }
+  .modal input, .modal select {
+    width: 100%; padding: 12px 16px; border-radius: var(--radius);
+    border: 1px solid rgba(10,10,10,0.15); font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+    margin-bottom: 12px; background: var(--mist); outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus, .modal select:focus { border-color: var(--amber); }
+  .modal .submit-btn {
+    width: 100%; padding: 14px; background: var(--amber);
+    color: var(--ink); border: none; border-radius: var(--radius);
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .modal .submit-btn:hover { background: var(--ink); color: var(--white); }
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    font-size: 1.4rem; cursor: pointer; color: var(--mid);
+    background: none; border: none; font-family: inherit;
+  }
+  .modal { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Snap<span>Scale</span> AI</a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#tech">Technology</a></li>
+    <li><a href="#" class="nav-cta" onclick="openModal()">Start Free Trial</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section>
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Now live in Beta · UK E-Commerce Platform</div>
+      <h1>Turn Raw Photos Into <em>Studio Assets</em> in Seconds</h1>
+      <p class="hero-sub">SnapScale AI is the automated image pipeline for UK e-commerce sellers, real estate agencies, and digital studios — powered by a proprietary Python engine that delivers 90% faster turnaround at 70% lower cost.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn-primary" onclick="openModal(); return false;">Start Free Trial</a>
+        <a href="#how" class="btn-outline">See How It Works</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="demo-card">
+        <div class="demo-header">
+          <div class="demo-dots"><span></span><span></span><span></span></div>
+          <span class="demo-title">snapscale.ai / dashboard</span>
+        </div>
+        <div class="demo-body">
+          <div class="upload-zone" onclick="simulateUpload(this)">
+            <span class="upload-icon">📁</span>
+            <h3>Drop your RAW files here</h3>
+            <p>Supports CR2, NEF, ARW, JPG, PNG · Up to 500 files per batch</p>
+            <span class="badge-tag">Drag & Drop or Click to Browse</span>
+          </div>
+          <div class="settings-row">
+            <div class="setting-box">
+              <label>Output Format</label>
+              <select>
+                <option>Studio Square (1:1)</option>
+                <option>E-Commerce Wide (4:3)</option>
+                <option>Social Portrait (4:5)</option>
+                <option>Shopify Optimised</option>
+              </select>
+            </div>
+            <div class="setting-box">
+              <label>Enhancement Mode</label>
+              <select>
+                <option>Studio Pro (Recommended)</option>
+                <option>Natural Light</option>
+                <option>High Contrast</option>
+                <option>Flat Lay Mode</option>
+              </select>
+            </div>
+            <div class="setting-box">
+              <label>Watermark</label>
+              <select>
+                <option>Your Brand Logo</option>
+                <option>None</option>
+                <option>Subtle Corner Tag</option>
+              </select>
+            </div>
+            <div class="setting-box">
+              <label>Batch Size</label>
+              <select>
+                <option>Up to 500 images</option>
+                <option>1 – 50 images</option>
+                <option>51 – 200 images</option>
+                <option>500+ (Enterprise)</option>
+              </select>
+            </div>
+          </div>
+          <button class="process-btn" onclick="simulateProcess(this)">⚡ Process All Images Now</button>
+          <div class="stats-row">
+            <div class="stat"><div class="stat-num">0.4s</div><div class="stat-label">Avg per image</div></div>
+            <div class="stat"><div class="stat-num">£0.002</div><div class="stat-label">Per image cost</div></div>
+            <div class="stat"><div class="stat-num">99.2%</div><div class="stat-label">Accuracy rate</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip">
+  <span class="label">Trusted by UK sellers on</span>
+  <span>EBAY UK</span>
+  <span>DEPOP</span>
+  <span>AMAZON UK</span>
+  <span>SHOPIFY</span>
+  <span>ETSY</span>
+  <span>VINTED</span>
+</div>
+
+<!-- PROBLEM -->
+<section class="section">
+  <div>
+    <p class="section-label">The Problem</p>
+    <h2 class="section-title">UK Sellers Are Losing Hours to<br>Manual Photo Editing</h2>
+    <p class="section-sub">Every day, thousands of UK e-commerce sellers and photographers waste time on repetitive, manual editing workflows that slow them down and cost them sales.</p>
+  </div>
+  <div class="problem-grid">
+    <div class="problem-card">
+      <span class="problem-icon">⏳</span>
+      <h3>The CR2 Bottleneck</h3>
+      <p>High-resolution RAW files (CR2, NEF, ARW) are unreadable by standard web browsers. Converting and batch-processing them manually can take an entire day for a single product shoot.</p>
+    </div>
+    <div class="problem-card">
+      <span class="problem-icon">📉</span>
+      <h3>Brand Inconsistency</h3>
+      <p>Manual cropping and colour correction leads to inconsistent storefronts. Studies show that consistent product imagery increases conversion rates by up to 32% on UK marketplaces.</p>
+    </div>
+    <div class="problem-card">
+      <span class="problem-icon">💸</span>
+      <h3>Retouching Agency Costs</h3>
+      <p>Hiring a UK retouching agency costs £0.50–£3.00 per image. A seller processing 500 product shots per week pays £1,000–£6,000 monthly — before any other business expenses.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title">Four Steps. Seconds, Not Hours.</h2>
+    <p class="section-sub">Our proprietary Python-based processing engine handles the entire post-production pipeline automatically.</p>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Upload RAW Files</h4>
+        <p>Drag and drop CR2, NEF, ARW or JPG files directly into your browser dashboard. Batch up to 500 images at once.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Configure Output</h4>
+        <p>Select your aspect ratio, enhancement mode, watermark settings, and target platform (Shopify, eBay, Amazon, etc).</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>AI Processes Images</h4>
+        <p>Our Deterministic Image Engine crops, corrects, sharpens, and watermarks every image with studio-precision. No manual review needed.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>Download or Auto-Publish</h4>
+        <p>Download your studio-quality ZIP package, or push directly to your Shopify store or eBay listings via API integration.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH SECTION -->
+<section class="tech-section" id="tech">
+  <div class="tech-inner">
+    <div>
+      <p class="section-label">The Technology</p>
+      <h2 class="section-title" style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,3.5vw,2.8rem);line-height:1.1;letter-spacing:-0.025em;color:var(--ink);margin-bottom:20px;">A Proprietary Engine Built by a Photographer, for Photographers</h2>
+      <p style="color:var(--mid);font-size:1rem;font-weight:300;max-width:480px;margin-bottom:28px;">SnapScale AI's core is a proprietary Python-based Deterministic Image Engine — not a generic filter. It was built from real-world photography workflows to solve real post-production problems.</p>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;">
+        <li style="display:flex;gap:12px;align-items:flex-start"><span style="background:var(--amber);color:var(--ink);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span><span style="font-size:0.9rem"><strong>Intelligent Auto-Centric Cropping</strong> — dynamically calculates optimal aspect ratios to maintain subject focus without manual input</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start"><span style="background:var(--amber);color:var(--ink);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span><span style="font-size:0.9rem"><strong>Non-Destructive RAW Conversion</strong> — bridges professional RAW files and web-ready JPEG in a single unified pipeline</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start"><span style="background:var(--amber);color:var(--ink);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span><span style="font-size:0.9rem"><strong>Visual Signature Standardisation</strong> — applies a calibrated contrast/colour/sharpness profile for brand consistency across thousands of assets</span></li>
+        <li style="display:flex;gap:12px;align-items:flex-start"><span style="background:var(--amber);color:var(--ink);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:800;flex-shrink:0;margin-top:2px;">✓</span><span style="font-size:0.9rem"><strong>Precision Watermark Engine</strong> — opacity-controlled, scale-adaptive brand overlay with pixel-perfect positioning</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="tech-code">
+<span class="tc-comment"># SnapScale AI — Core Processing Engine</span>
+<span class="tc-comment"># Proprietary Deterministic Image Pipeline</span>
+
+<span class="tc-key">def</span> <span class="tc-fn">studio_pipeline</span>(raw_input, config):
+    <span class="tc-comment">  # Step 1: RAW → Web conversion</span>
+    img = <span class="tc-fn">convert_raw_to_jpeg</span>(raw_input)
+
+    <span class="tc-comment">  # Step 2: Intelligent auto-crop</span>
+    img = <span class="tc-fn">auto_center_crop</span>(
+        img,
+        aspect=config[<span class="tc-str">"output_ratio"</span>]
+    )
+
+    <span class="tc-comment">  # Step 3: Studio enhancement</span>
+    img = <span class="tc-fn">apply_visual_signature</span>(img,
+        contrast=<span class="tc-str">1.08</span>,
+        colour=<span class="tc-str">1.05</span>,
+        sharpness=<span class="tc-str">1.15</span>
+    )
+
+    <span class="tc-comment">  # Step 4: Brand watermark overlay</span>
+    <span class="tc-key">if</span> config[<span class="tc-str">"watermark"</span>]:
+        img = <span class="tc-fn">apply_watermark</span>(
+            img, config[<span class="tc-str">"brand_logo"</span>],
+            opacity=<span class="tc-str">110</span>, scale=<span class="tc-str">0.18</span>
+        )
+
+    <span class="tc-key">return</span> img.<span class="tc-fn">export</span>(quality=<span class="tc-str">95</span>)
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <p class="section-label">Pricing</p>
+  <h2 class="section-title">Simple, Transparent Pricing</h2>
+  <p class="section-sub">No hidden fees. No per-seat charges. Scale your entire catalogue for a predictable monthly cost.</p>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <span class="plan-tag">Starter</span>
+      <div class="plan-name">Sole Trader</div>
+      <div class="plan-price">£29<span>/mo</span></div>
+      <p class="plan-desc">Perfect for individual sellers & freelancers</p>
+      <ul class="plan-features">
+        <li>500 images per month</li>
+        <li>All output formats</li>
+        <li>Custom watermark</li>
+        <li>Studio enhancement modes</li>
+        <li>ZIP download</li>
+      </ul>
+      <button class="plan-btn" onclick="openModal()">Get Started</button>
+    </div>
+    <div class="pricing-card featured">
+      <span class="plan-tag">Most Popular</span>
+      <div class="plan-name">Business</div>
+      <div class="plan-price">£79<span>/mo</span></div>
+      <p class="plan-desc" style="color:rgba(255,255,255,0.5)">For growing stores & agencies</p>
+      <ul class="plan-features" style="color:rgba(255,255,255,0.85)">
+        <li>3,000 images per month</li>
+        <li>Shopify & eBay API sync</li>
+        <li>Priority processing</li>
+        <li>Multi-brand profiles</li>
+        <li>Dedicated support</li>
+        <li>Team access (3 seats)</li>
+      </ul>
+      <button class="plan-btn" onclick="openModal()">Start Free Trial</button>
+    </div>
+    <div class="pricing-card">
+      <span class="plan-tag">Enterprise</span>
+      <div class="plan-name">Agency</div>
+      <div class="plan-price">£249<span>/mo</span></div>
+      <p class="plan-desc">High-volume studios & catalogue teams</p>
+      <ul class="plan-features">
+        <li>Unlimited images</li>
+        <li>All platform integrations</li>
+        <li>Custom AI model training</li>
+        <li>SLA guarantee</li>
+        <li>Unlimited team seats</li>
+        <li>White-label option</li>
+      </ul>
+      <button class="plan-btn" onclick="openModal()">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Snap<span>Scale</span> AI</div>
+    <p style="margin-top:8px">© 2026 SnapScale AI Ltd. All rights reserved. Registered in England & Wales.</p>
+  </div>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">API Docs</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="signupModal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2>Start Your Free Trial</h2>
+    <p>14 days free. No credit card required. Cancel anytime.</p>
+    <input type="text" placeholder="Full name" />
+    <input type="email" placeholder="Business email" />
+    <select>
+      <option value="">What best describes you?</option>
+      <option>E-commerce seller (eBay / Amazon / Shopify)</option>
+      <option>Fashion reseller (Depop / Vinted)</option>
+      <option>Real estate agency</option>
+      <option>Photography studio / freelancer</option>
+      <option>Digital marketing agency</option>
+    </select>
+    <input type="text" placeholder="Estimated images per month (e.g. 500)" />
+    <button class="submit-btn" onclick="submitForm(this)">Create Free Account →</button>
+  </div>
+</div>
+
+<script>
+function openModal() {
+  document.getElementById('signupModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('signupModal').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('signupModal')) closeModal();
+}
+function submitForm(btn) {
+  btn.textContent = '✓ You\'re on the list! Check your email.';
+  btn.style.background = '#28c840';
+  setTimeout(closeModal, 2000);
+}
+function simulateUpload(zone) {
+  zone.innerHTML = `
+    <span class="upload-icon">✅</span>
+    <h3>24 images queued for processing</h3>
+    <p>CR2 files detected · Studio Pro mode active</p>
+    <span class="badge-tag">Ready to Process</span>
+  `;
+  zone.style.borderColor = '#28c840';
+  zone.style.background = '#f0fff4';
+}
+function simulateProcess(btn) {
+  btn.textContent = '⏳ Processing 24 images...';
+  btn.style.background = '#e0e0e0';
+  setTimeout(() => {
+    btn.textContent = '✅ Done! 24 studio images ready to download';
+    btn.style.background = '#28c840';
+    btn.style.color = '#fff';
+  }, 1800);
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.problem-card, .step, .pricing-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(24px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
